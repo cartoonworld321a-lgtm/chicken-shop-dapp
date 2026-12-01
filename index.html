@@ -1,1 +1,940 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreatorKit — 5-in-1 Creator &amp; Business Toolkit</title>
+<meta name="description" content="Free browser-based tools: crypto futures calculator, COD margin calculator, WhatsApp link and QR generator, image compressor, YouTube thumbnail downloader and hashtag formatter.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e6ad2'/%3E%3Cpath d='M9 22V10h4v12zm10 0V14h4v8z' fill='white'/%3E%3C/svg%3E">
 
+<!-- Apply saved theme before first paint (prevents a light/dark flash) -->
+<script>
+  try { if (localStorage.getItem('ck-theme') === 'light') document.documentElement.classList.remove('dark'); } catch (e) {}
+</script>
+
+<!-- Tailwind Play CDN (easy for a single file). For maximum speed later, compile Tailwind to static CSS. -->
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  if (window.tailwind) tailwind.config = { darkMode: 'class' };
+</script>
+
+<style>
+  :root{
+    --bg:#f7f7f8; --panel:#ffffff; --panel2:#f1f1f4; --line:#e2e2e8;
+    --text:#16161a; --muted:#62626e; --accent:#5058c8; --accent-soft:rgba(80,88,200,.10);
+    --green:#087f4f; --red:#c9293d; --amber:#946200; color-scheme:light;
+  }
+  .dark{
+    --bg:#08090a; --panel:#101113; --panel2:#17181b; --line:#25262b;
+    --text:#ededef; --muted:#9a9ba4; --accent:#7c85ee; --accent-soft:rgba(124,133,238,.14);
+    --green:#3dd68c; --red:#ff6b7a; --amber:#f5b942; color-scheme:dark;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+  [hidden]{display:none!important}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .muted{color:var(--muted)}
+  .label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .field{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 12px;font-size:16px;font-family:inherit}
+  .field:focus-visible,.btn:focus-visible,.tab:focus-visible,.seg button:focus-visible,#drop:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{border-color:var(--accent)}
+  .btn.btn-primary{background:#5058c8;border-color:#5058c8;color:#fff}
+  .btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed;pointer-events:none}
+  .tab{display:flex;align-items:center;gap:10px;white-space:nowrap;background:transparent;border:1px solid transparent;color:var(--muted);border-radius:9px;padding:9px 12px;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+  .tab:hover{color:var(--text);background:var(--panel2)}
+  .tab[aria-selected="true"]{color:var(--text);background:var(--accent-soft);border-color:var(--accent)}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:7px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--panel);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+  .seg button[data-side="long"][aria-pressed="true"]{color:var(--green)}
+  .seg button[data-side="short"][aria-pressed="true"]{color:var(--red)}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}
+  .stat dt{font-size:12px;color:var(--muted);font-weight:600}
+  .stat dd{margin:4px 0 0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .stat small{display:block;font-size:12px;color:var(--muted)}
+  .pos{color:var(--green)} .neg{color:var(--red)} .warn{color:var(--amber)}
+  .notice{border:1px solid var(--amber);color:var(--amber);border-radius:10px;padding:10px 12px;font-size:13px}
+  .notice p{margin:2px 0}
+  .badge{display:inline-block;border:1px solid currentColor;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+  .ad-slot{display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;text-align:center;overflow:hidden;margin-inline:auto}
+  .ad-top{width:728px;height:90px;max-width:100%}
+  .ad-box{width:300px;height:250px;max-width:100%}
+  @media (max-width:767px){ .ad-top-wrap{display:none} }
+  #drop{border:2px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;background:var(--panel2)}
+  #drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .preview{width:100%;max-height:360px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0 0/18px 18px}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+  #toast.show{opacity:1}
+  .no-scrollbar::-webkit-scrollbar{display:none}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="min-h-screen lg:flex">
+
+  <!-- ============ NAVIGATION: top bar on mobile, sidebar on desktop ============ -->
+  <header class="sticky top-0 z-40 lg:h-screen lg:w-60 lg:shrink-0 flex flex-col" style="background:var(--panel);border-bottom:1px solid var(--line);border-right:1px solid var(--line)">
+    <div class="flex items-center justify-between gap-2 px-4 py-3">
+      <div class="flex items-center gap-2 font-bold">
+        <span class="grid place-items-center w-8 h-8 rounded-lg text-white text-sm" style="background:#5058c8">CK</span>
+        <span>CreatorKit</span>
+      </div>
+      <button id="themeBtn" class="btn" type="button" aria-label="Toggle light or dark theme">☀️</button>
+    </div>
+    <nav id="tabs" role="tablist" aria-label="Tools" class="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar px-3 pb-3">
+      <button class="tab" role="tab" type="button" id="tab-futures" data-tab="futures" aria-controls="panel-futures">📈 <span>Futures Calc</span></button>
+      <button class="tab" role="tab" type="button" id="tab-cod" data-tab="cod" aria-controls="panel-cod">📦 <span>COD Margin</span></button>
+      <button class="tab" role="tab" type="button" id="tab-whatsapp" data-tab="whatsapp" aria-controls="panel-whatsapp">💬 <span>WhatsApp Link</span></button>
+      <button class="tab" role="tab" type="button" id="tab-image" data-tab="image" aria-controls="panel-image">🖼️ <span>Image Compressor</span></button>
+      <button class="tab" role="tab" type="button" id="tab-youtube" data-tab="youtube" aria-controls="panel-youtube">▶️ <span>YouTube Tools</span></button>
+    </nav>
+    <p class="hidden lg:block muted text-xs px-4 py-4 mt-auto">🔒 Your inputs and images are processed in your browser. Third-party libraries, thumbnails and any ads load from external servers.</p>
+  </header>
+
+  <main class="flex-1 min-w-0 px-4 md:px-6 py-5">
+
+    <!-- =====================================================================
+         AD SLOT 1: TOP BANNER 728x90 (shown on screens 768px and wider)
+         Paste your Adsterra 728x90 code INSIDE #ad-top, replacing the text.
+         Paste it directly into this HTML. Scripts added later via innerHTML
+         will not run.
+         NOTE: CSS only HIDES this on mobile; a pasted script would still load.
+         Before adding live code, check your ad network's rules on hidden ads,
+         or have the ad code load only when screen width is 768px or more.
+         ===================================================================== -->
+    <div class="ad-top-wrap mb-5">
+      <div id="ad-top" class="ad-slot ad-top">Advertisement · 728×90</div>
+    </div>
+
+    <div class="flex flex-col xl:flex-row gap-5 max-w-[1180px] mx-auto">
+      <div class="flex-1 min-w-0">
+
+        <noscript><p class="notice">Please enable JavaScript to use these tools.</p></noscript>
+
+        <!-- ==================== TOOL 1: FUTURES ==================== -->
+        <section id="panel-futures" role="tabpanel" aria-labelledby="tab-futures" class="tool">
+          <h1 class="text-2xl font-bold">Crypto Futures Calculator</h1>
+          <p class="muted text-sm mb-4">PnL, ROE, risk/reward and estimated liquidation for USDT-margined (linear), isolated positions.</p>
+          <div class="grid md:grid-cols-2 gap-4">
+            <form class="panel space-y-3" onsubmit="return false">
+              <div class="seg" role="group" aria-label="Position type">
+                <button type="button" data-side="long" aria-pressed="true">Long ▲</button>
+                <button type="button" data-side="short" aria-pressed="false">Short ▼</button>
+              </div>
+              <div><label class="label" for="fEntry">Entry price ($)</label><input id="fEntry" class="field" type="number" min="0" step="any" inputmode="decimal" value="60000"></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="label" for="fExit">Take profit / exit ($)</label><input id="fExit" class="field" type="number" min="0" step="any" inputmode="decimal" value="63000"></div>
+                <div><label class="label" for="fStop">Stop loss ($)</label><input id="fStop" class="field" type="number" min="0" step="any" inputmode="decimal" value="58800"></div>
+              </div>
+              <div>
+                <label class="label" for="fLevNum">Leverage (1x–125x)</label>
+                <div class="flex items-center gap-3">
+                  <input id="fLevRange" type="range" min="1" max="125" step="1" value="10" aria-label="Leverage slider">
+                  <input id="fLevNum" class="field" style="width:88px" type="number" min="1" max="125" step="1" inputmode="numeric" value="10">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="label" for="fMargin">Margin ($)</label><input id="fMargin" class="field" type="number" min="0" step="any" inputmode="decimal" value="100"></div>
+                <div><label class="label" for="fFee">Fee per side (%)</label><input id="fFee" class="field" type="number" min="0" step="any" inputmode="decimal" value="0.05"></div>
+              </div>
+              <div><label class="label" for="fMmr">Maintenance margin rate (%) — check your exchange</label><input id="fMmr" class="field" type="number" min="0" step="any" inputmode="decimal" value="0.5"></div>
+            </form>
+
+            <div class="panel space-y-3" aria-live="polite">
+              <dl class="grid grid-cols-2 gap-2">
+                <div class="stat col-span-2"><dt>Net profit / loss after fees (at exit)</dt><dd id="fNet" style="font-size:28px">—</dd></div>
+                <div class="stat"><dt>Gross PnL ($)</dt><dd id="fPnl">—</dd><small id="fMove"></small></div>
+                <div class="stat"><dt>ROE (before fees)</dt><dd id="fRoe">—</dd><small id="fNetRoe"></small></div>
+                <div class="stat"><dt>Risk : Reward</dt><dd id="fRr">—</dd><small id="fRrNet"></small></div>
+                <div class="stat"><dt>Est. liquidation price</dt><dd id="fLiq" class="warn">—</dd><small id="fLiqDist"></small></div>
+                <div class="stat"><dt>Net loss at stop loss</dt><dd id="fSlLoss">—</dd></div>
+                <div class="stat"><dt>Total fees (at exit)</dt><dd id="fFees">—</dd></div>
+                <div class="stat col-span-2"><dt>Position size</dt><dd id="fSize">—</dd><small id="fQty"></small></div>
+              </dl>
+              <div id="fWarn" class="notice" hidden></div>
+              <p class="muted text-xs">Estimate only, not financial advice. Excludes funding, slippage, tiered maintenance margin and liquidation fees. Your exchange's figures will differ.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TOOL 2: COD MARGIN ==================== -->
+        <section id="panel-cod" role="tabpanel" aria-labelledby="tab-cod" class="tool" hidden>
+          <h1 class="text-2xl font-bold">E-Commerce &amp; COD Margin Calculator</h1>
+          <p class="muted text-sm mb-4">See what you really earn per order once returns (RTO) are counted.</p>
+          <div class="grid md:grid-cols-2 gap-4">
+            <form class="panel space-y-3" onsubmit="return false">
+              <div class="seg" role="group" aria-label="Currency">
+                <button type="button" data-cur="PKR" aria-pressed="true">PKR ₨</button>
+                <button type="button" data-cur="USD" aria-pressed="false">USD $</button>
+              </div>
+              <p class="muted text-xs">Each currency keeps its own values (no exchange-rate conversion).</p>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="label" for="cSell">Selling price</label><input id="cSell" class="field cod" type="number" min="0" step="any" inputmode="decimal"></div>
+                <div><label class="label" for="cCost">Sourcing cost</label><input id="cCost" class="field cod" type="number" min="0" step="any" inputmode="decimal"></div>
+                <div><label class="label" for="cPack">Packaging cost</label><input id="cPack" class="field cod" type="number" min="0" step="any" inputmode="decimal"></div>
+                <div><label class="label" for="cAds">Ad spend per order (CPA)</label><input id="cAds" class="field cod" type="number" min="0" step="any" inputmode="decimal"></div>
+                <div><label class="label" for="cShip">Delivery / courier</label><input id="cShip" class="field cod" type="number" min="0" step="any" inputmode="decimal"></div>
+                <div><label class="label" for="cCodFee">COD tax / fee (%)</label><input id="cCodFee" class="field cod" type="number" min="0" max="100" step="any" inputmode="decimal"></div>
+                <div><label class="label" for="cRto">Return / RTO rate (%)</label><input id="cRto" class="field cod" type="number" min="0" max="100" step="any" inputmode="decimal"></div>
+                <div><label class="label" for="cRetFee">Extra return charge per RTO</label><input id="cRetFee" class="field cod" type="number" min="0" step="any" inputmode="decimal"></div>
+              </div>
+              <div><label class="label" for="cDamage">Product value lost on returns (%) — 0 if all can be resold</label><input id="cDamage" class="field cod" type="number" min="0" max="100" step="any" inputmode="decimal"></div>
+            </form>
+
+            <div class="panel space-y-3" aria-live="polite">
+              <dl class="grid grid-cols-2 gap-2">
+                <div class="stat col-span-2"><dt>RTO-adjusted net profit per shipped order</dt><dd id="cAdj" style="font-size:28px">—</dd><small id="cAdjMargin"></small></div>
+                <div class="stat"><dt>Net profit per delivered order</dt><dd id="cProfit">—</dd><small>Before RTO losses</small></div>
+                <div class="stat"><dt>Profit margin (delivered)</dt><dd id="cMargin">—</dd></div>
+                <div class="stat"><dt>Break-even ROAS (with RTO)</dt><dd id="cRoasAdj">—</dd><small>Order value ÷ ad spend</small></div>
+                <div class="stat"><dt>Break-even ROAS (no RTO)</dt><dd id="cRoas">—</dd></div>
+                <div class="stat"><dt>Max CPA to break even</dt><dd id="cMaxCpa">—</dd><small>With RTO</small></div>
+                <div class="stat"><dt>Break-even selling price</dt><dd id="cBeP">—</dd><small>With RTO</small></div>
+                <div class="stat col-span-2"><dt>Expected result per 100 shipped orders</dt><dd id="cHundred">—</dd></div>
+              </dl>
+              <div id="cWarn" class="notice" hidden></div>
+              <details class="muted text-xs"><summary class="cursor-pointer">How it's calculated</summary>
+                <p>Delivered orders earn the price minus product cost and COD fee. Every shipped order pays packaging, delivery and CPA. Returned orders earn nothing, and also pay the extra return charge plus any lost product value. "Delivery" is your outbound courier charge; put any additional return fee in its own field. Enter CPA per shipped order; cancellations before dispatch should be built into it.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TOOL 3: WHATSAPP ==================== -->
+        <section id="panel-whatsapp" role="tabpanel" aria-labelledby="tab-whatsapp" class="tool" hidden>
+          <h1 class="text-2xl font-bold">WhatsApp Link &amp; QR Generator</h1>
+          <p class="muted text-sm mb-4">Create a click-to-chat link with a pre-filled message.</p>
+          <div class="grid md:grid-cols-2 gap-4">
+            <form class="panel space-y-3" onsubmit="return false">
+              <div><label class="label" for="wCode">Country code</label><select id="wCode" class="field"></select></div>
+              <div><label class="label" for="wPhone">Phone number</label><input id="wPhone" class="field" type="tel" autocomplete="tel" placeholder="0300 1234567"></div>
+              <div>
+                <label class="label" for="wMsg">Pre-filled message (optional)</label>
+                <textarea id="wMsg" class="field" rows="5" maxlength="1000" placeholder="Assalam o Alaikum! I want to order…"></textarea>
+                <p class="muted text-xs text-right"><span id="wCount">0</span>/1000</p>
+              </div>
+            </form>
+            <div class="panel space-y-3">
+              <p id="wError" class="muted text-sm" aria-live="polite">Enter a phone number to generate your link.</p>
+              <div><label class="label" for="wLink">Your link</label><textarea id="wLink" class="field" rows="3" readonly placeholder="https://wa.me/…"></textarea></div>
+              <div class="flex flex-wrap gap-2">
+                <button id="wCopy" class="btn btn-primary" type="button" disabled>Copy link</button>
+                <a id="wTest" class="btn" target="_blank" rel="noopener noreferrer" aria-disabled="true">Test link ↗</a>
+                <button id="wDownload" class="btn" type="button" disabled>Download QR</button>
+              </div>
+              <canvas id="wQr" class="mx-auto rounded-lg" style="max-width:260px;width:100%;image-rendering:pixelated" role="img" aria-label="QR code for your WhatsApp link" hidden></canvas>
+              <p id="wQrNote" class="warn text-sm" hidden></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TOOL 4: IMAGE ==================== -->
+        <section id="panel-image" role="tabpanel" aria-labelledby="tab-image" class="tool" hidden>
+          <h1 class="text-2xl font-bold">Image Compressor &amp; WebP Converter</h1>
+          <p class="muted text-sm mb-4">Your image never leaves your device.</p>
+          <div class="grid md:grid-cols-2 gap-4">
+            <div class="panel space-y-4">
+              <div id="drop" tabindex="0" role="button" aria-label="Choose or drop an image">
+                <p class="text-3xl">📁</p>
+                <p class="font-semibold">Drop an image here or click to upload</p>
+                <p class="muted text-xs">JPG, PNG or WebP · up to 30 MB</p>
+              </div>
+              <input id="iFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <p id="iName" class="muted text-text-sm break-all"></p>
+              <div><label class="label" for="iFormat">Output format</label>
+                <select id="iFormat" class="field">
+                  <option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="iQuality">Quality: <span id="iQualityVal">80</span>%</label>
+                <input id="iQuality" type="range" min="10" max="100" value="80">
+              </div>
+              <div id="iNote" class="notice" hidden></div>
+            </div>
+            <div class="panel space-y-3">
+              <p id="iEmpty" class="muted text-sm">Your preview and size comparison will appear here.</p>
+              <div id="iResult" class="space-y-3" hidden>
+                <img id="iPreview" class="preview" alt="Preview of the converted image">
+                <dl class="grid grid-cols-2 gap-2">
+                  <div class="stat"><dt>Original size</dt><dd id="iOrig">—</dd></div>
+                  <div class="stat"><dt>Output size</dt><dd id="iOut">—</dd></div>
+                </dl>
+                <div class="flex flex-wrap items-center justify-between gap-2"><span id="iBadge" class="badge">—</span><span id="iDims" class="muted text-xs"></span></div>
+                <button id="iDownload" class="btn btn-primary w-full" type="button" disabled>Download image</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TOOL 5: YOUTUBE ==================== -->
+        <section id="panel-youtube" role="tabpanel" aria-labelledby="tab-youtube" class="tool" hidden>
+          <h1 class="text-2xl font-bold">YouTube Thumbnail &amp; Title Tools</h1>
+          <p class="muted text-sm mb-4">Grab thumbnails, check title length and format hashtags. Only reuse thumbnails you own or have permission to use.</p>
+          <div class="panel space-y-3">
+            <div><label class="label" for="yUrl">YouTube video URL or video ID</label><input id="yUrl" class="field" type="url" placeholder="https://www.youtube.com/watch?v=…"></div>
+            <p id="yStatus" class="muted text-sm" aria-live="polite">Paste a link to see its thumbnails.</p>
+            <div id="yThumbs" class="grid sm:grid-cols-3 gap-3"></div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 mt-4">
+            <div class="panel space-y-3">
+              <div>
+                <label class="label" for="yTitle">Video title</label>
+                <textarea id="yTitle" class="field" rows="3" placeholder="How to Start Dropshipping in Pakistan"></textarea>
+                <div class="flex justify-between gap-2 text-sm mt-1"><span id="yTitleMsg" class="muted">Aim for 60 characters or fewer.</span><strong id="yTitleCount">0/60</strong></div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="yTitleCase" class="btn" type="button">Title Case</button>
+                <button id="yTrim" class="btn" type="button">Clean spacing</button>
+                <button id="yCopyTitle" class="btn btn-primary" type="button">Copy title</button>
+              </div>
+            </div>
+            <div class="panel space-y-3">
+              <div><label class="label" for="yKeys">Keywords (separate with commas, new lines or #)</label><textarea id="yKeys" class="field" rows="3" placeholder="online business, dropshipping, make money"></textarea></div>
+              <div><label class="label" for="yStyle">Hashtag style</label>
+                <select id="yStyle" class="field"><option value="camel">#OnlineBusiness</option><option value="lower">#onlinebusiness</option></select></div>
+              <div><label class="label" for="yTags">Generated hashtags (<span id="yTagCount">0</span>)</label><textarea id="yTags" class="field" rows="3" readonly></textarea></div>
+              <p id="yTagWarn" class="warn text-sm" hidden></p>
+              <button id="yCopyTags" class="btn btn-primary" type="button" disabled>Copy hashtags</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ RIGHT RAIL (moves below the tool on smaller screens) ============ -->
+      <aside class="xl:w-[300px] shrink-0 space-y-4">
+        <!-- ================================================================
+             AD SLOT 2: SIDEBAR / IN-CONTENT BOX 300x250
+             Paste your Adsterra 300x250 code INSIDE #ad-box.
+             Adsterra banner codes often use a global "atOptions" variable.
+             If two banners conflict, place each one in its own small HTML
+             file and embed it here with an <iframe> (check network rules).
+             ================================================================ -->
+        <div id="ad-box" class="ad-slot ad-box">Advertisement · 300×250</div>
+
+        <!-- AFFILIATE CTA: edit CONFIG.affiliate at the top of the main script -->
+        <div class="panel text-center space-y-2 mx-auto" style="max-width:300px">
+          <h2 id="affTitle" class="font-bold">Recommended Tools</h2>
+          <p id="affText" class="muted text-sm"></p>
+          <a id="affBtn" class="btn btn-primary w-full" href="#">View tools</a>
+          <p class="muted text-xs">May contain affiliate links. We may earn a commission.</p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="muted text-xs text-center mt-8">CreatorKit · Calculators give estimates only.</footer>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- QR library (runs locally in the browser; no QR API calls) -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+
+<script>
+'use strict';
+
+/* ================= EDIT YOUR AFFILIATE BUTTON HERE ================= */
+const CONFIG = {
+  affiliate: {
+    title: 'Recommended Tools',
+    text: 'Hand-picked tools to help you grow your business.',
+    label: 'Explore recommended tools →',
+    url: ''   // e.g. 'https://your-referral-link.com/?ref=you'
+  }
+};
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+/** Non-negative finite number; empty or invalid input becomes 0. */
+function num(value) {
+  const n = parseFloat(value);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+function fixed(n, dp = 2) {
+  if (!Number.isFinite(n)) return '—';
+  if (Math.abs(n) < 0.5 / 10 ** dp) n = 0;          // avoids "-0.00"
+  return n.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+}
+function money(n, symbol = '$') {
+  if (!Number.isFinite(n)) return '—';
+  const s = fixed(Math.abs(n));
+  return (n < 0 && s !== '0.00' ? '−' : '') + symbol + s;
+}
+function price(n) {
+  if (!Number.isFinite(n)) return '—';
+  const dp = n >= 100 ? 2 : n >= 1 ? 4 : 8;
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: dp });
+}
+const pct = n => Number.isFinite(n) ? fixed(n) + '%' : '—';
+
+function setStat(id, text, signValue) {
+  const el = $(id);
+  el.textContent = text;
+  el.classList.remove('pos', 'neg');
+  if (Number.isFinite(signValue) && Math.abs(signValue) >= 0.005) el.classList.add(signValue > 0 ? 'pos' : 'neg');
+}
+function showList(id, messages) {
+  const box = $(id);
+  box.replaceChildren(...messages.map(m => Object.assign(document.createElement('p'), { textContent: '⚠ ' + m })));
+  box.hidden = messages.length === 0;
+}
+
+let toastTimer;
+function toast(message) {
+  const t = $('toast');
+  t.textContent = message;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+async function copyText(text) {
+  if (!text) return toast('Nothing to copy yet.');
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Copied to clipboard ✓');
+  } catch (e) {                                       // fallback for file:// or older browsers
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) {}
+    ta.remove();
+    toast(ok ? 'Copied to clipboard ✓' : 'Copy failed. Select the text and copy it manually.');
+  }
+}
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+/* ================= THEME ================= */
+function syncThemeButton() {
+  $('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+}
+$('themeBtn').addEventListener('click', () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  try { localStorage.setItem('ck-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  syncThemeButton();
+});
+syncThemeButton();
+
+/* ================= TABS (with #hash deep links) ================= */
+const TAB_NAMES = $$('.tab').map(t => t.dataset.tab);
+function openTab(name, updateHash) {
+  if (!TAB_NAMES.includes(name)) name = TAB_NAMES[0];
+  $$('.tab').forEach(t => {
+    const on = t.dataset.tab === name;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    if (on) {                                         // keep active tab visible on mobile
+      const nav = $('tabs');
+      nav.scrollLeft = t.offsetLeft - (nav.clientWidth - t.offsetWidth) / 2;
+    }
+  });
+  $$('.tool').forEach(p => { p.hidden = p.id !== 'panel-' + name; });
+  if (updateHash) { try { history.replaceState(null, '', '#' + name); } catch (e) {} }
+}
+$$('.tab').forEach(t => t.addEventListener('click', () => openTab(t.dataset.tab, true)));
+$('tabs').addEventListener('keydown', e => {
+  const i = TAB_NAMES.indexOf(e.target.dataset.tab);
+  if (i < 0) return;
+  let next = null;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (i + 1) % TAB_NAMES.length;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (i - 1 + TAB_NAMES.length) % TAB_NAMES.length;
+  if (next === null) return;
+  e.preventDefault();
+  openTab(TAB_NAMES[next], true);
+  $('tab-' + TAB_NAMES[next]).focus();
+});
+window.addEventListener('hashchange', () => openTab(location.hash.slice(1), false));
+openTab(location.hash.slice(1), false);
+
+/* ================= AFFILIATE CTA ================= */
+(function () {
+  const a = CONFIG.affiliate, btn = $('affBtn');
+  $('affTitle').textContent = a.title;
+  $('affText').textContent = a.text;
+  btn.textContent = a.label;
+  if (/^https?:\/\//i.test(a.url)) {
+    Object.assign(btn, { href: a.url, target: '_blank', rel: 'sponsored noopener noreferrer' });
+  } else {
+    btn.addEventListener('click', e => { e.preventDefault(); toast('Add your link in CONFIG.affiliate.url'); });
+  }
+})();
+
+/* =====================================================================
+   TOOL 1: FUTURES  (linear contract, isolated margin)
+   notional = margin × leverage          qty = notional ÷ entry
+   gross PnL = qty × (exit − entry) × dir        dir: long +1, short −1
+   fees = rate × qty × (entry + exit)
+   liquidation: margin + qty×(P−entry)×dir = mmr × qty × P
+     long  P = entry × (1 − 1/L) ÷ (1 − mmr)
+     short P = entry × (1 + 1/L) ÷ (1 + mmr)
+   ===================================================================== */
+let side = 'long';
+
+function futuresMath({ side, entry, exit, stop, lev, margin, fee, mmr }) {
+  const dir = side === 'long' ? 1 : -1;
+  const notional = margin * lev;
+  const qty = entry > 0 ? notional / entry : 0;
+  const instantLiq = mmr >= 1 / lev;                  // initial margin ≤ maintenance margin
+  const liq = entry > 0 && mmr < 1
+    ? (side === 'long' ? entry * (1 - 1 / lev) / (1 - mmr) : entry * (1 + 1 / lev) / (1 + mmr))
+    : NaN;
+  const crossesLiq = p => Number.isFinite(liq) && liq > 0 && (side === 'long' ? p <= liq : p >= liq);
+
+  function outcome(target) {
+    if (!(entry > 0 && target > 0 && qty > 0)) return null;
+    if (instantLiq || crossesLiq(target)) {           // isolated: lose the margin plus opening fee
+      const fees = notional * fee;
+      return { liquidated: true, gross: -margin, fees, net: -margin - fees };
+    }
+    const gross = qty * (target - entry) * dir;
+    const fees = fee * qty * (entry + target);
+    return { liquidated: false, gross, fees, net: gross - fees };
+  }
+  return { dir, notional, qty, liq, instantLiq, tp: outcome(exit), sl: outcome(stop) };
+}
+
+function updateFutures() {
+  const entry = num($('fEntry').value), exit = num($('fExit').value), stop = num($('fStop').value);
+  const margin = num($('fMargin').value);
+  const lev = clamp(num($('fLevNum').value) || 1, 1, 125);
+  const fee = num($('fFee').value) / 100, mmr = num($('fMmr').value) / 100;
+  const r = futuresMath({ side, entry, exit, stop, lev, margin, fee, mmr });
+  const warnings = [];
+
+  const tp = r.tp;
+  setStat('fNet', tp ? money(tp.net) : '—', tp ? tp.net : NaN);
+  setStat('fPnl', tp ? money(tp.gross) : '—', tp ? tp.gross : NaN);
+  $('fMove').textContent = entry && exit ? 'Price move in your favour: ' + pct((exit - entry) / entry * 100 * r.dir) : '';
+  const roe = tp ? tp.gross / margin * 100 : NaN;
+  setStat('fRoe', pct(roe), roe);
+  $('fNetRoe').textContent = tp ? 'After fees: ' + pct(tp.net / margin * 100) : '';
+  setStat('fFees', tp ? money(tp.fees) : '—');
+  setStat('fSlLoss', r.sl ? money(r.sl.net) : '—', r.sl ? r.sl.net : NaN);
+  $('fSize').textContent = r.notional > 0 ? money(r.notional) : '—';
+  $('fQty').textContent = r.qty > 0 && Number.isFinite(r.qty) ? '≈ ' + r.qty.toLocaleString('en-US', { maximumFractionDigits: 8 }) + ' units' : '';
+
+  if (!Number.isFinite(r.liq)) { $('fLiq').textContent = '—'; $('fLiqDist').textContent = ''; }
+  else if (r.instantLiq) { $('fLiq').textContent = 'Immediate'; $('fLiqDist').textContent = 'Lower the leverage'; }
+  else if (r.liq <= 0) { $('fLiq').textContent = 'None above $0'; $('fLiqDist').textContent = ''; }
+  else { $('fLiq').textContent = price(r.liq); $('fLiqDist').textContent = pct(Math.abs(r.liq - entry) / entry * 100) + ' from entry'; }
+
+  // Risk:Reward needs a target on the profit side and a stop on the loss side
+  const reward = (exit - entry) * r.dir, risk = (entry - stop) * r.dir;
+  const validRr = entry > 0 && exit > 0 && stop > 0 && reward > 0 && risk > 0 && !r.instantLiq && !(r.sl && r.sl.liquidated);
+  $('fRr').textContent = validRr ? '1 : ' + fixed(reward / risk) : '—';
+  $('fRrNet').textContent = validRr && r.tp && r.sl && r.sl.net < 0
+    ? (r.tp.net > 0 ? 'After fees: 1 : ' + fixed(r.tp.net / -r.sl.net) : 'Fees exceed the reward') : '';
+  if (r.instantLiq) warnings.push('At this leverage the maintenance margin is at least your initial margin. The position would be liquidated immediately.');
+  if (entry && exit && reward < 0) warnings.push('Your exit price is on the losing side for a ' + side + ' position.');
+  if (entry && stop && risk <= 0) warnings.push('Stop loss should be ' + (side === 'long' ? 'below' : 'above') + ' the entry price for a ' + side + '.');
+  if (!r.instantLiq && r.sl && r.sl.liquidated) warnings.push('Liquidation would happen before your stop loss is reached. Reduce leverage or tighten the stop.');
+  if (!r.instantLiq && r.tp && r.tp.liquidated) warnings.push('This exit price is beyond liquidation, so the loss shown is your margin plus the opening fee.');
+  if (!margin || !entry) warnings.push('Enter an entry price and margin above zero to see results.');
+  showList('fWarn', warnings);
+}
+
+$$('[data-side]').forEach(b => b.addEventListener('click', () => {
+  if (side === b.dataset.side) return;
+  side = b.dataset.side;
+  $$('[data-side]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  // Mirror TP and SL around entry so they stay on the correct sides
+  const e = num($('fEntry').value), tp = num($('fExit').value), sl = num($('fStop').value);
+  const correctedNeeded = e && tp && sl && (side === 'long' ? (tp < e && sl > e) : (tp > e && sl < e));
+  if (correctedNeeded) {
+    const mirror = v => String(+Math.max(0, 2 * e - v).toFixed(8));
+    $('fExit').value = mirror(tp); $('fStop').value = mirror(sl);
+  }
+  updateFutures();
+}));
+$('fLevRange').addEventListener('input', () => { $('fLevNum').value = $('fLevRange').value; updateFutures(); });
+$('fLevNum').addEventListener('input', () => { $('fLevRange').value = clamp(num($('fLevNum').value) || 1, 1, 125); updateFutures(); });
+$('fLevNum').addEventListener('change', () => { $('fLevNum').value = clamp(num($('fLevNum').value) || 1, 1, 125); $('fLevRange').value = $('fLevNum').value; updateFutures(); });
+['fEntry', 'fExit', 'fStop', 'fMargin', 'fFee', 'fMmr'].forEach(id => $(id).addEventListener('input', updateFutures));
+updateFutures();
+
+/* ================= TOOL 2: COD MARGIN ================= */
+const COD_FIELDS = ['cSell', 'cCost', 'cPack', 'cAds', 'cShip', 'cCodFee', 'cRto', 'cRetFee', 'cDamage'];
+const codData = {                                     // sample values, one set per currency
+  PKR: [2500, 800, 50, 350, 250, 2, 20, 0, 0],
+  USD: [30, 8, 0.5, 7, 4, 2, 15, 0, 0]
+};
+let currency = 'PKR';
+
+function codMath({ sell, cost, pack, ads, ship, codFee, rto, retFee, damage }) {
+  const kept = 1 - rto;
+  const delivered = sell - cost - pack - ads - ship - sell * codFee;
+  const returnLoss = retFee + cost * damage;
+  const maxCpa = kept * (sell - cost - sell * codFee) - pack - ship - rto * returnLoss;
+  const adjusted = maxCpa - ads;
+  const maxCpaNoRto = sell - cost - pack - ship - sell * codFee;
+  const priceFactor = kept * (1 - codFee);
+  return {
+    delivered, adjusted, maxCpa,
+    margin: sell > 0 ? delivered / sell * 100 : NaN,
+    adjMargin: sell > 0 && kept > 0 ? adjusted / (sell * kept) * 100 : NaN,
+    roas: sell > 0 && maxCpaNoRto > 0 ? sell / maxCpaNoRto : NaN,
+    roasAdj: sell > 0 && maxCpa > 0 ? sell / maxCpa : NaN,
+    breakEvenPrice: priceFactor > 0 ? (kept * cost + pack + ship + ads + rto * returnLoss) / priceFactor : NaN
+  };
+}
+
+function updateCod() {
+  const raw = COD_FIELDS.map(id => num($(id).value));
+  const [sell, cost, pack, ads, ship] = raw;
+  const percent = v => clamp(v, 0, 100) / 100;
+  const r = codMath({ sell, cost, pack, ads, ship, codFee: percent(raw[5]), rto: percent(raw[6]), retFee: raw[7], damage: percent(raw[8]) });
+  const sym = currency === 'PKR' ? '₨ ' : '$';
+  const m = v => money(v, sym);
+  const empty = raw.every((v, i) => v === 0 || i >= 5);
+
+  const sv = (id, v) => setStat(id, empty ? '—' : m(v), empty ? NaN : v);
+  sv('cAdj', r.adjusted); sv('cProfit', r.delivered); sv('cHundred', r.adjusted * 100);
+  setStat('cMargin', pct(r.margin), r.margin);
+  $('cAdjMargin').textContent = Number.isFinite(r.adjMargin) ? 'Margin on delivered revenue: ' + pct(r.adjMargin) : '';
+  const roasText = v => Number.isFinite(v) ? fixed(v) + 'x' : (sell > 0 ? 'Not possible' : '—');
+  $('cRoas').textContent = roasText(r.roas);
+  $('cRoasAdj').textContent = roasText(r.roasAdj);
+  setStat('cMaxCpa', empty ? '—' : (r.maxCpa > 0 ? m(r.maxCpa) : 'None'));
+  setStat('cBeP', empty ? '—' : m(r.breakEvenPrice));
+
+  const warnings = [];
+  if (raw.some((v, i) => v > 100 && [5, 6, 8].includes(i))) warnings.push('Percentages are capped at 100%.');
+  if (!sell) warnings.push('Enter a selling price to see margin and ROAS.');
+  else if (r.maxCpa <= 0) warnings.push('You lose money even with zero ad spend. Raise the price or cut costs and returns.');
+  else if (r.adjusted < 0) warnings.push('After returns, your CPA is too high to be profitable.');
+  showList('cWarn', warnings);
+}
+
+function loadCod() { COD_FIELDS.forEach((id, i) => { $(id).value = codData[currency][i]; }); updateCod(); }
+$$('[data-cur]').forEach(b => b.addEventListener('click', () => {
+  codData[currency] = COD_FIELDS.map(id => $(id).value);
+  currency = b.dataset.cur;
+  $$('[data-cur]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  loadCod();
+}));
+$$('.cod').forEach(el => el.addEventListener('input', updateCod));
+loadCod();
+
+/* ================= TOOL 3: WHATSAPP ================= */
+// [flag + name, dial code, typical national number length (used to detect a repeated code)]
+const COUNTRIES = [
+  ['🇵🇰 Pakistan', '92', 10], ['🇦🇪 UAE', '971', 9], ['🇺🇸 USA / Canada', '1', 10], ['🇸🇦 Saudi Arabia', '966', 9],
+  ['🇬🇧 United Kingdom', '44', 10], ['🇮🇳 India', '91', 10], ['🇧🇩 Bangladesh', '880', 10], ['🇶🇦 Qatar', '974', 8],
+  ['🇴🇲 Oman', '968', 8], ['🇰🇼 Kuwait', '965', 8], ['🇧🇭 Bahrain', '973', 8], ['🇹🇷 Turkey', '90', 10],
+  ['🇲🇾 Malaysia', '60', 9], ['🇮🇩 Indonesia', '62', 10], ['🇦🇺 Australia', '61', 9], ['🇩🇪 Germany', '49', 11],
+  ['🇫🇷 France', '33', 9], ['🇮🇹 Italy', '39', 10], ['🇳🇬 Nigeria', '234', 10], ['🇿🇦 South Africa', '27', 9]
+];
+COUNTRIES.forEach(([name, code]) => $('wCode').add(new Option(`${name} (+${code})`, code)));
+
+function normalizePhone(input, code, nationalLength) {
+  const trimmed = input.trim();
+  if (!trimmed) return { error: '' };
+  if (/[^\d\s()+.\-]/.test(trimmed)) return { error: 'Use digits only (spaces, dashes and brackets are fine).' };
+  const cleaned = trimmed.replace(/\(0\)/g, '');       // "+44 (0) 20…" → drop the trunk zero
+  let digits = cleaned.replace(/\D/g, '');
+  let full;
+  if (cleaned.startsWith('+')) full = digits;          // already international
+  else if (digits.startsWith('00')) full = digits.slice(2);
+  else {
+    if (digits.startsWith(code) && digits.length >= code.length + nationalLength) digits = digits.slice(code.length);
+    if (code !== '39') digits = digits.replace(/^0+/, ''); // Italy keeps its leading zero
+    if (digits.length < 6) return { error: 'That number looks too short.' };
+    full = code + digits;
+  }
+  if (!/^[1-9]\d{7,14}$/.test(full)) return { error: 'Enter a valid number (8–15 digits including country code).' };
+  return { number: full };
+}
+
+let waUrl = '';
+let qrTimer;
+function drawQr(text) {
+  const canvas = $('wQr'), note = $('wQrNote');
+  canvas.hidden = true; note.hidden = true; $('wDownload').disabled = true;
+  if (!text) return;
+  if (typeof window.qrcode !== 'function') {
+    note.textContent = 'QR library did not load. Check your connection and refresh. The link still works.';
+    note.hidden = false; return;
+  }
+  let qr = null;
+  for (const level of ['M', 'L']) {                   // fall back to L for long messages
+    try { const q = window.qrcode(0, level); q.addData(text, 'Byte'); q.make(); qr = q; break; } catch (e) {}
+  }
+  if (!qr) { note.textContent = 'Message is too long for a QR code. Shorten it.'; note.hidden = false; return; }
+  const count = qr.getModuleCount(), quiet = 4;
+  const cell = Math.max(4, Math.floor(1024 / (count + quiet * 2)));
+  canvas.width = canvas.height = (count + quiet * 2) * cell;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  for (let y = 0; y < count; y++)
+    for (let x = 0; x < count; x++)
+      if (qr.isDark(y, x)) ctx.fillRect((x + quiet) * cell, (y + quiet) * cell, cell, cell);
+  canvas.hidden = false; $('wDownload').disabled = false;
+  if (count > 97) { note.textContent = 'This is a dense QR code. Shorten the message and test-scan it before printing.'; note.hidden = false; }
+}
+
+function updateWhatsApp() {
+  $('wCount').textContent = $('wMsg').value.length;
+  const [, code, len] = COUNTRIES[$('wCode').selectedIndex];
+  const res = normalizePhone($('wPhone').value, code, len);
+  // replace unpaired surrogates so encodeURIComponent can never throw
+  const msg = $('wMsg').value.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD').trim();
+  waUrl = res.number ? `https://wa.me/${res.number}${msg ? '?text=' + encodeURIComponent(msg) : ''}` : '';
+  $('wLink').value = waUrl;
+  $('wCopy').disabled = !waUrl;
+  const test = $('wTest');
+  if (waUrl) { test.href = waUrl; test.removeAttribute('aria-disabled'); }
+  else { test.removeAttribute('href'); test.setAttribute('aria-disabled', 'true'); }
+  $('wError').textContent = waUrl ? `Ready for +${res.number}. Use "Test link" to confirm it's the right number.` : (res.error || 'Enter a phone number to generate your link.');
+  $('wError').className = res.error ? 'neg text-sm' : 'muted text-sm';
+  $('wQr').hidden = true; $('wDownload').disabled = true;  // never offer a stale QR
+  clearTimeout(qrTimer);
+  qrTimer = setTimeout(() => drawQr(waUrl), 150);
+}
+['wPhone', 'wMsg'].forEach(id => $(id).addEventListener('input', updateWhatsApp));
+$('wCode').addEventListener('change', updateWhatsApp);
+$('wCopy').addEventListener('click', () => copyText(waUrl));
+$('wDownload').addEventListener('click', () => {
+  $('wQr').toBlob(b => b ? downloadBlob(b, 'whatsapp-qr.png') : toast('Could not create the QR image.'), 'image/png');
+});
+window.addEventListener('load', () => { if (waUrl) drawQr(waUrl); });
+
+/* ================= TOOL 4: IMAGE COMPRESSOR ================= */
+const MAX_BYTES = 30 * 1024 * 1024;
+const MAX_PIXELS = 16000000;                          // safe canvas size, including most phones
+const EXT = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+const img = { source: null, file: null, blob: null, url: '', job: 0, loadId: 0, timer: 0 };
+
+function bytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return fixed(n / 1024, 1) + ' KB';
+  return fixed(n / 1048576) + ' MB';
+}
+
+function loadImage(file) {
+  if (!file) return;
+  if (!EXT[file.type]) return toast('Please choose a JPG, PNG or WebP image.');
+  if (file.size > MAX_BYTES) return toast('File is larger than 30 MB.');
+  const id = ++img.loadId;
+  const url = URL.createObjectURL(file);
+  const el = new Image();
+  el.onload = () => {
+    URL.revokeObjectURL(url);
+    if (id !== img.loadId) return;
+    img.source = el; img.file = file;
+    $('iName').textContent = file.name;
+    scheduleConvert(0);
+  };
+  el.onerror = () => { URL.revokeObjectURL(url); toast('Could not read that image. It may be damaged.'); };
+  el.src = url;
+}
+
+function scheduleConvert(delay = 150) {
+  const png = $('iFormat').value === 'image/png';
+  $('iQuality').disabled = png;
+  $('iQualityVal').textContent = $('iQuality').value;
+  img.job++;                                          // invalidate any in-flight result
+  img.blob = null; $('iDownload').disabled = true;
+  clearTimeout(img.timer);
+  if (img.source) img.timer = setTimeout(convert, delay);
+}
+
+function convert() {
+  const job = img.job, type = $('iFormat').value, quality = Number($('iQuality').value) / 100;
+  const w0 = img.source.naturalWidth, h0 = img.source.naturalHeight;
+  const scale = Math.min(1, Math.sqrt(MAX_PIXELS / (w0 * h0)), 16000 / Math.max(w0, h0));
+  const w = Math.max(1, Math.floor(w0 * scale)), h = Math.max(1, Math.floor(h0 * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return toast('Your browser could not process this image.');
+  if (type === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img.source, 0, 0, w, h);
+  canvas.toBlob(blob => {
+    if (job !== img.job) return;
+    if (!blob) return toast('Conversion failed. Try a smaller image.');
+    img.blob = blob;
+    if (img.url) URL.revokeObjectURL(img.url);
+    img.url = URL.createObjectURL(blob);
+    $('iPreview').src = img.url;
+    $('iOrig').textContent = bytes(img.file.size);
+    $('iOut').textContent = bytes(blob.size);
+    const saved = (img.file.size - blob.size) / img.file.size * 100;
+    const badge = $('iBadge');
+    badge.textContent = saved >= 0 ? fixed(saved, 1) + '% saved' : fixed(-saved, 1) + '% larger';
+    badge.className = 'badge ' + (saved >= 0 ? 'pos' : 'neg');
+    $('iDims').textContent = `${w}×${h} · ${(EXT[blob.type] || 'png').toUpperCase()}`;
+    const notes = [];
+    if (blob.type !== type) notes.push('This browser cannot export ' + EXT[type].toUpperCase() + ', so it produced ' + (EXT[blob.type] || 'png').toUpperCase() + '. Try Chrome, Edge or Firefox.');
+    if (type === 'image/png') notes.push('PNG is lossless, so the quality slider does not apply.');
+    if (type === 'image/jpeg' && img.file.type !== 'image/jpeg') notes.push('JPEG has no transparency; transparent areas become white.');
+    if (scale < 1) notes.push(`Very large image: resized from ${w0}×${h0} to stay within browser limits.`);
+    if (saved < 0) notes.push('The output is bigger. Try lower quality or WebP, or keep your original.');
+    notes.push('Re-encoding removes metadata. Animated images become a single frame.');
+    showList('iNote', notes);
+    $('iEmpty').hidden = true; $('iResult').hidden = false; $('iDownload').disabled = false;
+  }, type, quality);
+}
+
+const drop = $('drop');
+drop.addEventListener('click', () => $('iFile').click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('iFile').click(); } });
+$('iFile').addEventListener('change', e => { loadImage(e.target.files[0]); e.target.value = ''; });
+['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => loadImage(e.dataTransfer.files[0]));
+// Stop the browser from opening a file dropped outside the drop zone
+['dragover', 'drop'].forEach(n => window.addEventListener(n, e => {
+  if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault();
+}));
+$('iQuality').addEventListener('input', () => scheduleConvert());
+$('iFormat').addEventListener('change', () => scheduleConvert(0));
+$('iDownload').addEventListener('click', () => {
+  if (!img.blob) return;
+  const base = img.file.name.replace(/\.[^.]+$/, '') || 'image';
+  downloadBlob(img.blob, `${base}-compressed.${EXT[img.blob.type] || 'png'}`);
+});
+
+/* ================= TOOL 5: YOUTUBE ================= */
+const YT_REGEX = /^(?:https?:\/\/)?(?:(?:www|m|music)\.)?(?:youtube\.com\/(?:watch\/?\?(?:[^#\s]*&)?v=|shorts\/|embed\/|live\/|v\/)|youtube-nocookie\.com\/embed\/|youtu\.be\/)([A-Za-z0-9_-]{11})(?=$|[?&#\/])/i;
+function extractVideoId(input) {
+  const s = input.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const match = s.match(YT_REGEX);
+  return match ? match[1] : '';
+}
+
+const SIZES = [
+  { name: 'HD', file: 'maxresdefault', dim: '1280×720' },
+  { name: 'SD', file: 'sddefault', dim: '640×480' },
+  { name: 'HQ', file: 'hqdefault', dim: '480×360' }
+];
+let currentVideo = null;
+
+async function downloadThumb(url, filename) {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    downloadBlob(await res.blob(), filename);
+  } catch (e) {
+    // The image host may block cross-site downloads from scripts
+    toast('Direct download was blocked. Tap "Open", then long-press or right-click the image to save it.');
+  }
+}
+
+function thumbCard(id, size) {
+  const url = `https://i.ytimg.com/vi/${id}/${size.file}.jpg`;
+  const card = document.createElement('div');
+  card.className = 'stat space-y-2';
+  card.innerHTML = `
+    <p class="font-bold text-sm">${size.name} <span class="muted">${size.dim}</span></p>
+    <img class="preview" style="aspect-ratio:4/3" alt="${size.name} thumbnail">
+    <p class="muted text-xs" data-state>Loading…</p>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-primary flex-1" disabled>Download</button>
+      <a class="btn" href="${url}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+    </div>`;
+  const image = card.querySelector('img'), state = card.querySelector('[data-state]');
+  const button = card.querySelector('button'), link = card.querySelector('a');
+  const unavailable = () => { state.textContent = 'Not available for this video.'; image.hidden = true; link.hidden = true; };
+  image.onload = () => {
+    if (image.naturalWidth <= 120) return unavailable();   // YouTube's grey placeholder
+    state.textContent = `Actual: ${image.naturalWidth}×${image.naturalHeight}`;
+    button.disabled = false;
+  };
+  image.onerror = () => {                             // missing, or blocked by network / ad blocker
+    state.textContent = 'Could not load. It may not exist, or may be blocked. Try "Open".';
+    image.hidden = true;
+  };
+  button.addEventListener('click', () => downloadThumb(url, `${id}-${size.name}.jpg`));
+  image.src = url;
+  return card;
+}
+
+function updateThumbs() {
+  const raw = $('yUrl').value;
+  const id = extractVideoId(raw);
+  const status = $('yStatus');
+  status.textContent = id ? 'Video ID: ' + id : raw.trim() ? 'No valid YouTube video ID found in that input.' : 'Paste a link to see its thumbnails.';
+  status.className = !id && raw.trim() ? 'neg text-sm' : 'muted text-sm';
+  if (id === currentVideo) return;
+  currentVideo = id;
+  $('yThumbs').replaceChildren(...(id ? SIZES.map(s => thumbCard(id, s)) : []));
+}
+  function updateTitle() {
+  const length = Array.from($('yTitle').value).length;
+  const count = $('yTitleCount'), msg = $('yTitleMsg');
+  count.textContent = `${length}/60`;
+  let cls = 'muted', text = 'Aim for 60 characters or fewer.';
+  if (length > 100) { cls = 'neg'; text = "Over YouTube's 100-character limit."; }
+  else if (length > 60) { cls = 'warn'; text = 'Over 60: may be cut off in some places.'; }
+  else if (length > 0) { cls = 'pos'; text = 'Within the 60-character target.'; }
+  msg.className = count.className = cls;
+  msg.textContent = text;
+}
+
+function makeHashtags(text, style) {
+  const seen = new Set(), tags = [];
+  text.split(/[,،\n#;]+/).forEach(phrase => {
+    const words = phrase.trim().split(/\s+/)
+      .map(w => w.replace(/[^\p{L}\p{M}\p{N}_]/gu, '')).filter(Boolean);
+    const body = style === 'lower'
+      ? words.join('').toLowerCase()
+      : words.map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+    if (!body || /^\p{N}+$/u.test(body)) return;      // skip number-only tags
+    const key = body.toLowerCase();
+    if (!seen.has(key)) { seen.add(key); tags.push('#' + body); }
+  });
+  return tags;
+}
+function updateTags() {
+  const tags = makeHashtags($('yKeys').value, $('yStyle').value);
+  $('yTags').value = tags.join(' ');
+  $('yTagCount').textContent = tags.length;
+  $('yCopyTags').disabled = !tags.length;
+  const warn = $('yTagWarn');
+  warn.textContent = tags.length > 60 ? 'YouTube ignores all hashtags if a video has more than 60. Remove some.'
+    : tags.length > 15 ? 'That is a lot of hashtags. Keep only the most relevant ones.' : '';
+  warn.hidden = !warn.textContent;
+}
+
+$('yUrl').addEventListener('input', updateThumbs);
+$('yTitle').addEventListener('input', updateTitle);
+$('yKeys').addEventListener('input', updateTags);
+$('yStyle').addEventListener('change', updateTags);
+$('yTitleCase').addEventListener('click', () => {
+  const small = new Set(['a','an','and','as','at','but','by','for','in','of','on','or','the','to','vs']);
+  const words = $('yTitle').value.trim().split(/\s+/);
+  // Only the first letter changes, so acronyms like "SEO" or "iPhone" are preserved
+  $('yTitle').value = words.map((w, i) => {
+    if (i > 0 && i < words.length - 1 && small.has(w.toLowerCase())) return w.toLowerCase();
+    if (/\p{Ll}\p{Lu}/u.test(w)) return w;
+    return w.replace(/\p{L}/u, c => c.toUpperCase());
+  }).join(' ');
+  updateTitle();
+});
+$('yTrim').addEventListener('click', () => { $('yTitle').value = $('yTitle').value.replace(/\s+/g, ' ').trim(); updateTitle(); });
+$('yCopyTitle').addEventListener('click', () => copyText($('yTitle').value.trim()));
+$('yCopyTags').addEventListener('click', () => copyText($('yTags').value));
+
+// Sync UI with any values the browser restored after a reload
+updateWhatsApp(); updateThumbs(); updateTitle(); updateTags(); scheduleConvert(0);
+</script>
+</body>
+</html>
